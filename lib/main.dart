@@ -44,6 +44,7 @@ class KosFinderApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'KosFinder',
       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
       navigatorKey: navigatorKey,

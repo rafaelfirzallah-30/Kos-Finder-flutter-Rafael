@@ -22,13 +22,25 @@ class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
 
-  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   String? currentToken;
+
+  bool get _isSupportedPlatform =>
+      kIsWeb ||
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS ||
+      defaultTargetPlatform == TargetPlatform.macOS;
+
+  FirebaseMessaging? get _messaging =>
+      (_isSupportedPlatform && Firebase.apps.isNotEmpty)
+          ? FirebaseMessaging.instance
+          : null;
 
   /// Meminta izin notifikasi (Praktik 8)
   Future<AuthorizationStatus> requestPermission() async {
+    final messaging = _messaging;
+    if (messaging == null) return AuthorizationStatus.notDetermined;
     try {
-      final settings = await _messaging.requestPermission(
+      final settings = await messaging.requestPermission(
         alert: true,
         badge: true,
         sound: true,
@@ -43,9 +55,11 @@ class NotificationService {
 
   /// Mendapatkan FCM Token perangkat (Praktik 9)
   Future<String?> getToken() async {
+    final messaging = _messaging;
+    if (messaging == null) return null;
     try {
       // ignore: deprecated_member_use
-      currentToken = await _messaging.getToken();
+      currentToken = await messaging.getToken();
       debugPrint('FCM Token: $currentToken');
       return currentToken;
     } catch (e) {
@@ -73,6 +87,11 @@ class NotificationService {
 
   /// Inisialisasi listener notifikasi Foreground & Background (Praktik 10)
   Future<void> init() async {
+    final messaging = _messaging;
+    if (messaging == null) {
+      debugPrint('FCM tidak aktif pada platform ini atau Firebase belum terkonfigurasi.');
+      return;
+    }
     await requestPermission();
     final token = await getToken();
     if (token != null) {
@@ -80,14 +99,14 @@ class NotificationService {
     }
 
     // ignore: deprecated_member_use
-    _messaging.onTokenRefresh.listen((newToken) {
+    messaging.onTokenRefresh.listen((newToken) {
       debugPrint('FCM Token diperbarui');
       currentToken = newToken;
       saveTokenToSupabase(newToken);
     });
 
     try {
-      await _messaging.setForegroundNotificationPresentationOptions(
+      await messaging.setForegroundNotificationPresentationOptions(
         alert: true,
         badge: true,
         sound: true,
@@ -128,12 +147,18 @@ class NotificationService {
 
   /// Interaksi saat notifikasi ditekan (Bonus Praktik)
   Future<void> setupInteractedMessage() async {
-    // 1. Kondisi TERMINATED (aplikasi mati lalu dibuka dari notifikasi)
-    final initial = await _messaging.getInitialMessage();
-    if (initial != null) _handleTap(initial);
+    final messaging = _messaging;
+    if (messaging == null) return;
+    try {
+      // 1. Kondisi TERMINATED (aplikasi mati lalu dibuka dari notifikasi)
+      final initial = await messaging.getInitialMessage();
+      if (initial != null) _handleTap(initial);
 
-    // 2. Kondisi BACKGROUND (aplikasi di latar belakang lalu dibuka dari notifikasi)
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleTap);
+      // 2. Kondisi BACKGROUND (aplikasi di latar belakang lalu dibuka dari notifikasi)
+      FirebaseMessaging.onMessageOpenedApp.listen(_handleTap);
+    } catch (e) {
+      debugPrint('Error setupInteractedMessage: $e');
+    }
   }
 
   void _handleTap(RemoteMessage message) {
