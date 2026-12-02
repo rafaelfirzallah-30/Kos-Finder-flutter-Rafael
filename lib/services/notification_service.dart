@@ -58,8 +58,13 @@ class NotificationService {
     final messaging = _messaging;
     if (messaging == null) return null;
     try {
+      final vapidKey = kIsWeb &&
+              DefaultFirebaseOptions.webVapidKey.isNotEmpty &&
+              !DefaultFirebaseOptions.webVapidKey.startsWith('ISI_')
+          ? DefaultFirebaseOptions.webVapidKey
+          : null;
       // ignore: deprecated_member_use
-      currentToken = await messaging.getToken();
+      currentToken = await messaging.getToken(vapidKey: vapidKey);
       debugPrint('FCM Token: $currentToken');
       return currentToken;
     } catch (e) {

@@ -18,13 +18,18 @@ class DefaultFirebaseOptions {
     }
   }
 
+  // Web Push certificate (Key pair / VAPID key) dari Firebase Console
+  static const String webVapidKey =
+      'BFUh0d3QWJg0JCyB_R64X3ZZuu6nlLlr-8h7DxGqi4rTZwf8yfj_JpzfpH7ii0EymgbuGGv6Z_wEkZqBjFydTfg';
+
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDemoKeyForWebOptions0000000000',
-    appId: '1:1234567890:web:abcdef123456',
-    messagingSenderId: '1234567890',
-    projectId: 'kosfinder-demo',
-    authDomain: 'kosfinder-demo.firebaseapp.com',
-    storageBucket: 'kosfinder-demo.appspot.com',
+    apiKey: 'AIzaSyAYsydZYIWHgXFORjvQYaNSznz6XrJf2Gc',
+    appId: '1:909580234783:web:9ad41dab1967e44500e52a',
+    messagingSenderId: '909580234783',
+    projectId: 'kosfinder-web',
+    authDomain: 'kosfinder-web.firebaseapp.com',
+    storageBucket: 'kosfinder-web.firebasestorage.app',
+    measurementId: 'G-HMNPD8899L',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
